@@ -1,1 +1,245 @@
+import 'package:flutter/material.dart';
 
+void main() {
+  runApp(const GomoApp());
+}
+
+class GomoApp extends StatelessWidget {
+  const GomoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Gomo India',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0C0714),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFFFF4FA3),
+          secondary: Color(0xFFFFD15C),
+        ),
+      ),
+      home: const GomoShell(),
+    );
+  }
+}
+
+class GomoShell extends StatefulWidget {
+  const GomoShell({super.key});
+
+  @override
+  State<GomoShell> createState() => _GomoShellState();
+}
+
+class _GomoShellState extends State<GomoShell> {
+  int _index = 0;
+  int _coins = 500;
+  int _gems = 1250;
+
+  final List<bool> _seatsTaken = [true, true, false, true, false, true, false, false];
+  final List<String> _liveChat = ['System: Gomo India room mein swagat hai!'];
+
+  void _toast(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  void _sendGift(String name, int cost) {
+    if (_coins < cost) {
+      _toast('Coins kam hain! Coin pill tap karo.');
+      return;
+    }
+    setState(() {
+      _coins -= cost;
+      _gems += (cost * 0.6).round();
+      _liveChat.add('You sent $name (-$cost Coins)');
+    });
+    _toast('Gift sent: $name');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screens = [
+      _buildHome(),
+      _buildLive(),
+      _buildPartyRoom(),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1A0D2E),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Gomo India', style: TextStyle(color: Color(0xFFFF4FA3), fontWeight: FontWeight.bold, fontSize: 17)),
+            Text('AGENCY OWNER : RAM JI', style: TextStyle(color: Color(0xFFB5A7CF), fontSize: 10)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (_gems < 200) return _toast('Min 200 Gems chahiye');
+              setState(() => _gems -= 200);
+              _toast('200 Gems withdrawal ready (Ram ji Agency)');
+            },
+            child: Text('💎 $_gems', style: const TextStyle(color: Color(0xFF5CE1E6), fontWeight: FontWeight.bold)),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() => _coins += 500);
+              _toast('+500 Coins added');
+            },
+            child: Text('🪙 $_coins', style: const TextStyle(color: Color(0xFFFFD15C), fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+      body: screens[_index],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        backgroundColor: const Color(0xFF140B24),
+        selectedItemColor: const Color(0xFFFF4FA3),
+        unselectedItemColor: const Color(0xFFB5A7CF),
+        onTap: (i) => setState(() => _index = i),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.sensors), label: 'Live'),
+          BottomNavigationBarItem(icon: Icon(Icons.celebration), label: 'Party Room'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHome() {
+    final rooms = [
+      ('Delhi Night Vibes', 'Ananya • 1.4K', true),
+      ('VIP Audio Adda', 'Kabir • 6/8', false),
+      ('Singing & Masti', 'Riya • 890', true),
+      ('Late Night Lounge', 'Aarav • 5/8', false),
+    ];
+
+    return GridView.builder(
+      padding: const EdgeInsets.all(12),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 0.82,
+      ),
+      itemCount: rooms.length,
+      itemBuilder: (context, i) {
+        final r = rooms[i];
+        return InkWell(
+          onTap: () => setState(() => _index = r.$3 ? 1 : 2),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF180F29),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+            ),
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: r.$3 ? const Color(0xFFFF2D75) : const Color(0xFF7B2CBF),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(r.$3 ? 'LIVE' : 'PARTY', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
+                const Spacer(),
+                Text(r.$1, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Text('${r.$2} • Ram ji Agency', style: const TextStyle(color: Color(0xFFB5A7CF), fontSize: 11)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLive() {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: const LinearGradient(colors: [Color(0xFF6F1F67), Color(0xFF170B26)]),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Ananya Live • ID 904812', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  ..._liveChat.take(6).map((m) => Text(m, style: const TextStyle(fontSize: 12))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: ElevatedButton(onPressed: () => _sendGift('Rose', 50), child: const Text('Rose (50)'))),
+              const SizedBox(width: 8),
+              Expanded(child: ElevatedButton(onPressed: () => _sendGift('Crown', 200), child: const Text('Crown (200)'))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPartyRoom() {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('VIP Audio Party Room • 8 Mic Seats', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+            ),
+            itemCount: _seatsTaken.length,
+            itemBuilder: (context, i) {
+              final taken = _seatsTaken[i];
+              return InkWell(
+                onTap: () {
+                  setState(() => _seatsTaken[i] = !taken);
+                  _toast('Seat ${i + 1} ${!taken ? 'joined' : 'left'}');
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: taken ? const Color(0xFF24163D) : const Color(0xFF180F29),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: taken ? const Color(0xFFFF4FA3) : Colors.white24),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(taken ? Icons.mic : Icons.mic_none, color: taken ? const Color(0xFFFF4FA3) : Colors.white54),
+                      const SizedBox(height: 4),
+                      Text(i == 0 ? 'Host' : 'Seat $i', style: const TextStyle(fontSize: 11)),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
